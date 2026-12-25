@@ -41,6 +41,11 @@ final class OrderDescriberTest extends TestCase
         self::assertArrayNotHasKey('weightUnit', $data);
     }
 
+    public function testDoesNotSendTheProvinceOfTheOtherCountries(): void
+    {
+        self::assertArrayNotHasKey('state', self::describe(OrderFactory::create(country: 'FR', province: 'FR-76'))['recipient']);
+    }
+
     /**
      * @return array<string, mixed>
      */
