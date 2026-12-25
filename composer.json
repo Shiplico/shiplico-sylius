@@ -1,0 +1,62 @@
+{
+    "name": "shiplico/shiplico-sylius",
+    "type": "sylius-plugin",
+    "description": "Sylius plugin that sends the orders to Shiplico and writes the tracking numbers in them",
+    "keywords": [
+        "sylius",
+        "sylius-plugin",
+        "shiplico",
+        "shipping",
+        "tracking"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "shiplico/shiplico-php": "^0.1",
+        "sylius/sylius": "^2.3",
+        "symfony/remote-event": "^6.4 || ^7.4",
+        "symfony/webhook": "^6.4 || ^7.4"
+    },
+    "require-dev": {
+        "nyholm/psr7": "^1.8",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^11.5",
+        "sylius-labs/coding-standard": "^4.4",
+        "sylius/test-application": "^2.3@alpha",
+        "symfony/browser-kit": "^6.4 || ^7.4",
+        "symfony/debug-bundle": "^6.4 || ^7.4",
+        "symfony/dotenv": "^6.4 || ^7.4",
+        "symfony/http-client": "^6.4 || ^7.4",
+        "symfony/runtime": "^6.4 || ^7.4",
+        "symfony/web-profiler-bundle": "^6.4 || ^7.4",
+        "symfony/webpack-encore-bundle": "^2.2"
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/Shiplico/shiplico-php"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Shiplico\\SyliusPlugin\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\Shiplico\\SyliusPlugin\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": false,
+            "php-http/discovery": false,
+            "symfony/flex": false,
+            "symfony/runtime": true
+        },
+        "audit": {
+            "block-insecure": false
+        }
+    }
+}
