@@ -1,0 +1,2 @@
+shiplico_sylius:
+    resource: "@ShiplicoSyliusPlugin/config/routes.yaml"
