@@ -43,6 +43,27 @@ final readonly class OrderDescriber
             'reference' => (string) $order->getNumber(),
             'deliveryMode' => (string) $shipment?->getMethod()?->getName(),
             'placedAt' => $order->getCheckoutCompletedAt()?->format(\DATE_ATOM),
+            'recipient' => $this->describeRecipient($order),
         ], static fn (mixed $value): bool => null !== $value);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function describeRecipient(OrderInterface $order): array
+    {
+        $address = $order->getShippingAddress();
+        $country = $address?->getCountryCode();
+
+        return array_filter([
+            'name' => $address?->getFullName(),
+            'company' => $address?->getCompany(),
+            'line1' => $address?->getStreet(),
+            'postalCode' => $address?->getPostcode(),
+            'city' => $address?->getCity(),
+            'country' => $country,
+            'phone' => $address?->getPhoneNumber(),
+            'email' => $order->getCustomer()?->getEmail(),
+        ], static fn (?string $value): bool => null !== $value && '' !== trim($value));
     }
 }
