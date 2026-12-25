@@ -17,8 +17,6 @@ This Sylius plugin sends the paid orders of your shop to [Shiplico](https://gith
 3. Install the plugin in your Sylius project:
 
     ```bash
-    composer config repositories.shiplico-sdk-php vcs https://github.com/Shiplico/shiplico-sdk-php
-    composer config repositories.shiplico-sylius vcs https://github.com/Shiplico/shiplico-sylius
     composer require shiplico/shiplico-sylius
     ```
 
