@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Shiplico\SyliusPlugin\MessageHandler;
 
+use Shiplico\Exception\ConflictException;
 use Shiplico\ShiplicoClient;
 use Shiplico\SyliusPlugin\Message\SendOrder;
 use Shiplico\SyliusPlugin\Order\OrderDescriber;
@@ -31,6 +32,10 @@ final readonly class SendOrderHandler
             return;
         }
 
-        $this->shiplico->orders->send((string) $order->getId(), $this->describer->describe($order));
+        try {
+            $this->shiplico->orders->send((string) $order->getId(), $this->describer->describe($order));
+        } catch (ConflictException) {
+            // The order is in a batch or has a label in Shiplico, so the change comes too late.
+        }
     }
 }
