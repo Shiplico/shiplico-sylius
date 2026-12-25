@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4']
+    services:
+      database:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=10
+    env:
+      APP_ENV: test
+      DATABASE_URL: mysql://root:root@127.0.0.1/shiplico_sylius_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: intl, gd, exif, pdo_mysql
+          coverage: none
+      - run: composer update --no-interaction --no-progress
+      - run: vendor/bin/console doctrine:database:create
+      - run: vendor/bin/console doctrine:schema:create
+      - run: vendor/bin/phpunit
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, exif, pdo_mysql
+          coverage: none
+      - run: composer validate --strict
+      - run: composer update --no-interaction --no-progress
+      - run: vendor/bin/ecs check
+      - run: vendor/bin/phpstan analyse --no-progress
