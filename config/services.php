@@ -6,6 +6,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Psr\Http\Client\ClientInterface;
 use Shiplico\ShiplicoClient;
+use Shiplico\SyliusPlugin\MessageHandler\SendOrderHandler;
 use Shiplico\SyliusPlugin\Order\OrderDescriber;
 
 return static function (ContainerConfigurator $container): void {
@@ -26,5 +27,9 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(OrderDescriber::class)
         ->arg('$weightUnit', env('SHIPLICO_WEIGHT_UNIT'))
+    ;
+
+    $services->set(SendOrderHandler::class)
+        ->arg('$orders', service('sylius.repository.order'))
     ;
 };
