@@ -33,6 +33,11 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: intl, gd, exif, pdo_mysql
           coverage: none
+      # A push on stable tests with the published SDK, like a shop does.
+      - if: github.ref != 'refs/heads/stable'
+        run: |
+          composer config repositories.sdk git https://github.com/Shiplico/shiplico-sdk-php
+          composer require --no-update shiplico/shiplico-sdk-php:dev-main
       - run: composer update --no-interaction --no-progress
       - run: vendor/bin/console doctrine:database:create
       - run: vendor/bin/console doctrine:schema:create
@@ -48,6 +53,11 @@ jobs:
           extensions: intl, gd, exif, pdo_mysql
           coverage: none
       - run: composer validate --strict
+      # A push on stable tests with the published SDK, like a shop does.
+      - if: github.ref != 'refs/heads/stable'
+        run: |
+          composer config repositories.sdk git https://github.com/Shiplico/shiplico-sdk-php
+          composer require --no-update shiplico/shiplico-sdk-php:dev-main
       - run: composer update --no-interaction --no-progress
       - run: vendor/bin/ecs check
       - run: vendor/bin/phpstan analyse --no-progress
