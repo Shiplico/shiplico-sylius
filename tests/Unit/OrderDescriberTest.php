@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Shiplico\SyliusPlugin\Unit;
+
+use PHPUnit\Framework\TestCase;
+use Shiplico\SyliusPlugin\Order\OrderDescriber;
+use Sylius\Component\Core\Model\Order;
+use Symfony\Component\EventDispatcher\EventDispatcher;
+use Tests\Shiplico\SyliusPlugin\OrderFactory;
+
+final class OrderDescriberTest extends TestCase
+{
+    public function testDescribesTheOrder(): void
+    {
+        self::assertSame([
+            'reference' => '000000007',
+            'deliveryMode' => 'Express delivery',
+            'weight' => '1.6',
+            'weightUnit' => 'kg',
+            'placedAt' => '2026-12-25T10:00:00+00:00',
+            'recipient' => [
+                'name' => 'Alix Example',
+                'line1' => '1 Test Street',
+                'postalCode' => '78701',
+                'city' => 'Austin',
+                'state' => 'TX',
+                'country' => 'US',
+                'phone' => '+15125550100',
+                'email' => 'buyer@example.com',
+            ],
+        ], self::describe(OrderFactory::create()));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function describe(Order $order): array
+    {
+        return (new OrderDescriber(new EventDispatcher(), 'kg'))->describe($order);
+    }
+}
