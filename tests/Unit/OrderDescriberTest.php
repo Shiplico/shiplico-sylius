@@ -33,6 +33,14 @@ final class OrderDescriberTest extends TestCase
         ], self::describe(OrderFactory::create()));
     }
 
+    public function testNeverInventsAWeight(): void
+    {
+        $data = self::describe(OrderFactory::create([0.8, null]));
+
+        self::assertArrayNotHasKey('weight', $data);
+        self::assertArrayNotHasKey('weightUnit', $data);
+    }
+
     /**
      * @return array<string, mixed>
      */
