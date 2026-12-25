@@ -53,3 +53,12 @@ This Sylius plugin sends the paid orders of your shop to [Shiplico](https://gith
 | `SHIPLICO_KEY` | Required. The API key of the shop |
 | `SHIPLICO_WEBHOOK_SECRET` | The secret of the webhook address. Without it, the plugin refuses every message |
 | `SHIPLICO_WEIGHT_UNIT` | `kg`, `g`, `lb` or `oz`. Sylius has no unit of weight. Without this variable, Shiplico uses the unit of its settings |
+
+## How it works
+
+1. An order is paid. The plugin puts it in the `main` queue of Sylius, so the checkout never waits for Shiplico.
+2. The worker of your shop sends the order: `bin/console messenger:consume main`. If Shiplico does not answer, Messenger tries again three times, then keeps the message in `main_failed`.
+3. Shiplico shows what is missing in the order, such as a phone number. You correct the order in the admin, and the plugin sends it again.
+4. You create the label in Shiplico. The plugin writes the tracking number, ships the order and sends the shipment email of Sylius to the buyer.
+
+A product that needs no delivery is not sent. If a variant has no weight, the order goes without a weight: the plugin never invents a weight. The number of a specimen label never arrives in the shop. If an order leaves in several parcels, only the first number goes to Sylius.
