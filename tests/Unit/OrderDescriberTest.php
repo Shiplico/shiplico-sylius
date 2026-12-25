@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Shiplico\SyliusPlugin\Unit;
 
 use PHPUnit\Framework\TestCase;
+use Shiplico\SyliusPlugin\Event\OrderDescribed;
 use Shiplico\SyliusPlugin\Order\OrderDescriber;
 use Sylius\Component\Core\Model\Order;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -44,6 +45,16 @@ final class OrderDescriberTest extends TestCase
     public function testDoesNotSendTheProvinceOfTheOtherCountries(): void
     {
         self::assertArrayNotHasKey('state', self::describe(OrderFactory::create(country: 'FR', province: 'FR-76'))['recipient']);
+    }
+
+    public function testTheProjectCanAddAPickupPoint(): void
+    {
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener(OrderDescribed::class, static function (OrderDescribed $event): void {
+            $event->data['pickupPoint'] = '012345';
+        });
+
+        self::assertSame('012345', (new OrderDescriber($dispatcher))->describe(OrderFactory::create())['pickupPoint']);
     }
 
     /**
