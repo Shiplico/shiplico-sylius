@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Shiplico\SyliusPlugin\Order;
 
+use Psr\EventDispatcher\EventDispatcherInterface;
+use Shiplico\SyliusPlugin\Event\OrderDescribed;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Model\ShipmentInterface;
 use Sylius\Component\Core\OrderPaymentStates;
@@ -14,6 +16,7 @@ use Sylius\Component\Core\OrderPaymentStates;
 final readonly class OrderDescriber
 {
     public function __construct(
+        private EventDispatcherInterface $dispatcher,
         private string $weightUnit = '',
     ) {
     }
@@ -45,14 +48,17 @@ final readonly class OrderDescriber
         $shipment = $this->waitingShipment($order);
         $weight = null === $shipment ? null : $this->weigh($shipment);
 
-        return array_filter([
+        $event = new OrderDescribed($order, array_filter([
             'reference' => (string) $order->getNumber(),
             'deliveryMode' => (string) $shipment?->getMethod()?->getName(),
             'weight' => $weight,
             'weightUnit' => null === $weight || '' === $this->weightUnit ? null : $this->weightUnit,
             'placedAt' => $order->getCheckoutCompletedAt()?->format(\DATE_ATOM),
             'recipient' => $this->describeRecipient($order),
-        ], static fn (mixed $value): bool => null !== $value);
+        ], static fn (mixed $value): bool => null !== $value));
+        $this->dispatcher->dispatch($event);
+
+        return $event->data;
     }
 
     /**
