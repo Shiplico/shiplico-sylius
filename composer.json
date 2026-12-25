@@ -12,7 +12,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "shiplico/shiplico-php": "^0.1",
+        "shiplico/shiplico-sdk-php": "^0.1",
         "sylius/sylius": "^2.3",
         "symfony/messenger": "^7.4",
         "symfony/remote-event": "^7.4",
@@ -35,7 +35,7 @@
     "repositories": [
         {
             "type": "vcs",
-            "url": "https://github.com/Shiplico/shiplico-php"
+            "url": "https://github.com/Shiplico/shiplico-sdk-php"
         }
     ],
     "autoload": {
