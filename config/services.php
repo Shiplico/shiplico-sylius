@@ -9,9 +9,11 @@ use Shiplico\ShiplicoClient;
 use Shiplico\SyliusPlugin\EventListener\OrderListener;
 use Shiplico\SyliusPlugin\MessageHandler\SendOrderHandler;
 use Shiplico\SyliusPlugin\Order\OrderDescriber;
+use Shiplico\SyliusPlugin\Webhook\ShiplicoRequestParser;
 
 return static function (ContainerConfigurator $container): void {
     $container->parameters()
+        ->set('env(SHIPLICO_WEBHOOK_SECRET)', '')
         ->set('env(SHIPLICO_WEIGHT_UNIT)', '')
     ;
 
@@ -35,4 +37,5 @@ return static function (ContainerConfigurator $container): void {
     ;
 
     $services->set(OrderListener::class);
+    $services->set(ShiplicoRequestParser::class);
 };
