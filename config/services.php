@@ -8,6 +8,7 @@ use Psr\Http\Client\ClientInterface;
 use Shiplico\ShiplicoClient;
 use Shiplico\SyliusPlugin\EventListener\OrderListener;
 use Shiplico\SyliusPlugin\MessageHandler\SendOrderHandler;
+use Shiplico\SyliusPlugin\MessageHandler\ShipOrderHandler;
 use Shiplico\SyliusPlugin\Order\OrderDescriber;
 use Shiplico\SyliusPlugin\Webhook\ShiplicoRequestParser;
 
@@ -34,6 +35,11 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(SendOrderHandler::class)
         ->arg('$orders', service('sylius.repository.order'))
+    ;
+
+    $services->set(ShipOrderHandler::class)
+        ->arg('$orders', service('sylius.repository.order'))
+        ->arg('$stateMachine', service('sylius_abstraction.state_machine'))
     ;
 
     $services->set(OrderListener::class);
