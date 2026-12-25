@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Shiplico\SyliusPlugin\MessageHandler;
 
+use Shiplico\Exception\ApiConnectionException;
 use Shiplico\Exception\ApiErrorException;
 use Shiplico\Exception\ConflictException;
 use Shiplico\Exception\RateLimitException;
@@ -13,11 +14,15 @@ use Shiplico\SyliusPlugin\Order\OrderDescriber;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Repository\OrderRepositoryInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 
 #[AsMessageHandler]
 final readonly class SendOrderHandler
 {
+    /** 30 minutes, in milliseconds. */
+    private const RETRY_DELAY = 1_800_000;
+
     /**
      * @param OrderRepositoryInterface<OrderInterface> $orders
      */
@@ -39,15 +44,13 @@ final readonly class SendOrderHandler
             $this->shiplico->orders->send((string) $order->getId(), $this->describer->describe($order));
         } catch (ConflictException) {
             // The order is in a batch or has a label in Shiplico, so the change comes too late.
-        } catch (RateLimitException $exception) {
-            throw $exception;
-        } catch (ApiErrorException $exception) {
-            // The same call cannot succeed later.
-            if ($exception->status < 500) {
+        } catch (ApiConnectionException | ApiErrorException $exception) {
+            if ($exception instanceof ApiErrorException && $exception->status < 500 && !$exception instanceof RateLimitException) {
+                // The same call cannot succeed later.
                 throw new UnrecoverableMessageHandlingException($exception->getMessage(), previous: $exception);
             }
 
-            throw $exception;
+            throw new RecoverableMessageHandlingException($exception->getMessage(), previous: $exception, retryDelay: self::RETRY_DELAY);
         }
     }
 }
