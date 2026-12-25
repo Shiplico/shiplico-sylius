@@ -45,3 +45,11 @@ This Sylius plugin sends the paid orders of your shop to [Shiplico](https://gith
     ```
 
 7. To receive the tracking numbers, open **Webhooks** in Shiplico and add the address `https://<your shop>/shiplico/webhook` with the event **label.created**. Copy the secret into `SHIPLICO_WEBHOOK_SECRET`.
+
+## Configuration
+
+| Variable | Content |
+|---|---|
+| `SHIPLICO_KEY` | Required. The API key of the shop |
+| `SHIPLICO_WEBHOOK_SECRET` | The secret of the webhook address. Without it, the plugin refuses every message |
+| `SHIPLICO_WEIGHT_UNIT` | `kg`, `g`, `lb` or `oz`. Sylius has no unit of weight. Without this variable, Shiplico uses the unit of its settings |
