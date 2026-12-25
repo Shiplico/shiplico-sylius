@@ -20,6 +20,7 @@ use Sylius\Component\Core\Repository\OrderRepositoryInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\EventDispatcher\GenericEvent;
+use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Tests\Shiplico\SyliusPlugin\OrderFactory;
 use Tests\Shiplico\SyliusPlugin\TestApplication\ShiplicoAnswers;
@@ -80,6 +81,19 @@ final class PluginTest extends WebTestCase
 
         $this->expectException(UnrecoverableMessageHandlingException::class);
         $this->handle(new SendOrder(7));
+    }
+
+    public function testTriesAgainLaterWhenShiplicoDoesNotAnswer(): void
+    {
+        $this->save(OrderFactory::create());
+        $this->answers()->status = 503;
+
+        try {
+            $this->handle(new SendOrder(7));
+            self::fail('The handler hides the failure.');
+        } catch (RecoverableMessageHandlingException $exception) {
+            self::assertSame(1_800_000, $exception->getRetryDelay());
+        }
     }
 
     public function testShipsTheOrderOnce(): void
