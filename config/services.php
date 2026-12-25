@@ -6,6 +6,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Psr\Http\Client\ClientInterface;
 use Shiplico\ShiplicoClient;
+use Shiplico\SyliusPlugin\EventListener\OrderListener;
 use Shiplico\SyliusPlugin\MessageHandler\SendOrderHandler;
 use Shiplico\SyliusPlugin\Order\OrderDescriber;
 
@@ -32,4 +33,6 @@ return static function (ContainerConfigurator $container): void {
     $services->set(SendOrderHandler::class)
         ->arg('$orders', service('sylius.repository.order'))
     ;
+
+    $services->set(OrderListener::class);
 };
