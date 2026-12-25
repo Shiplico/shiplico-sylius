@@ -38,13 +38,32 @@ final readonly class OrderDescriber
     public function describe(OrderInterface $order): array
     {
         $shipment = $this->waitingShipment($order);
+        $weight = null === $shipment ? null : $this->weigh($shipment);
 
         return array_filter([
             'reference' => (string) $order->getNumber(),
             'deliveryMode' => (string) $shipment?->getMethod()?->getName(),
+            'weight' => $weight,
             'placedAt' => $order->getCheckoutCompletedAt()?->format(\DATE_ATOM),
             'recipient' => $this->describeRecipient($order),
         ], static fn (mixed $value): bool => null !== $value);
+    }
+
+    /**
+     * Adds the weights of the variants. One unknown weight makes the total unknown, never too low.
+     */
+    private function weigh(ShipmentInterface $shipment): ?string
+    {
+        $total = 0.0;
+        foreach ($shipment->getUnits() as $unit) {
+            $weight = $unit->getShippable()?->getShippingWeight() ?? 0.0;
+            if ($weight <= 0) {
+                return null;
+            }
+            $total += $weight;
+        }
+
+        return $total > 0 ? rtrim(rtrim(number_format($total, 6, '.', ''), '0'), '.') : null;
     }
 
     /**
