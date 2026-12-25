@@ -32,12 +32,6 @@
         "symfony/web-profiler-bundle": "^7.4",
         "symfony/webpack-encore-bundle": "^2.2"
     },
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/Shiplico/shiplico-sdk-php"
-        }
-    ],
     "autoload": {
         "psr-4": {
             "Shiplico\\SyliusPlugin\\": "src/"
