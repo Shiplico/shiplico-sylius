@@ -62,3 +62,24 @@ This Sylius plugin sends the paid orders of your shop to [Shiplico](https://gith
 4. You create the label in Shiplico. The plugin writes the tracking number, ships the order and sends the shipment email of Sylius to the buyer.
 
 A product that needs no delivery is not sent. If a variant has no weight, the order goes without a weight: the plugin never invents a weight. The number of a specimen label never arrives in the shop. If an order leaves in several parcels, only the first number goes to Sylius.
+
+## Pickup points
+
+Sylius has no field for a pickup point. If your project saves one, add it with a listener:
+
+```php
+use Shiplico\SyliusPlugin\Event\OrderDescribed;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+final class PickupPointListener
+{
+    public function __invoke(OrderDescribed $event): void
+    {
+        $event->data['pickupPoint'] = $event->order->getShippingAddress()->getPickupPoint();
+        $event->data['pickupNetwork'] = 'mondial_relay';
+    }
+}
+```
+
+`pickupPoint` has six digits. `pickupNetwork` is `colissimo` or `mondial_relay`. The listener can change every field of the order. The page "API" of the Shiplico documentation lists the fields.
