@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Shiplico\SyliusPlugin\DependencyInjection;
 
 use Shiplico\SyliusPlugin\Message\SendOrder;
+use Shiplico\SyliusPlugin\Message\ShipOrder;
 use Shiplico\SyliusPlugin\Webhook\ShiplicoRequestParser;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -28,6 +29,7 @@ final class ShiplicoSyliusExtension extends Extension implements PrependExtensio
                 // The queue that Sylius uses, so the checkout never waits for Shiplico.
                 'routing' => [
                     SendOrder::class => 'main',
+                    ShipOrder::class => 'main',
                 ],
             ],
             'webhook' => [

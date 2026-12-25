@@ -10,6 +10,7 @@ use Shiplico\SyliusPlugin\EventListener\OrderListener;
 use Shiplico\SyliusPlugin\MessageHandler\SendOrderHandler;
 use Shiplico\SyliusPlugin\MessageHandler\ShipOrderHandler;
 use Shiplico\SyliusPlugin\Order\OrderDescriber;
+use Shiplico\SyliusPlugin\Webhook\ShiplicoConsumer;
 use Shiplico\SyliusPlugin\Webhook\ShiplicoRequestParser;
 
 return static function (ContainerConfigurator $container): void {
@@ -45,4 +46,5 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(OrderListener::class);
     $services->set(ShiplicoRequestParser::class);
+    $services->set(ShiplicoConsumer::class);
 };
