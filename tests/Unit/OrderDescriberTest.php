@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Shiplico\SyliusPlugin\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Shiplico\SyliusPlugin\Event\OrderDescribed;
 use Shiplico\SyliusPlugin\Order\OrderDescriber;
 use Sylius\Component\Core\Model\Order;
+use Sylius\Component\Core\OrderPaymentStates;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Tests\Shiplico\SyliusPlugin\OrderFactory;
 
@@ -55,6 +57,25 @@ final class OrderDescriberTest extends TestCase
         });
 
         self::assertSame('012345', (new OrderDescriber($dispatcher))->describe(OrderFactory::create())['pickupPoint']);
+    }
+
+    #[DataProvider('orders')]
+    public function testChoosesTheOrdersThatWaitForAParcel(bool $expected, \Closure $change): void
+    {
+        $change($order = OrderFactory::create());
+
+        self::assertSame($expected, (new OrderDescriber(new EventDispatcher()))->isWaiting($order));
+    }
+
+    /**
+     * @return iterable<string, array{bool, \Closure(Order): void}>
+     */
+    public static function orders(): iterable
+    {
+        yield 'paid' => [true, static function (Order $order): void {}];
+        yield 'not paid' => [false, static fn (Order $order) => $order->setPaymentState(OrderPaymentStates::STATE_AWAITING_PAYMENT)];
+        yield 'shipped' => [false, static fn (Order $order) => $order->getShipments()->first()->setState('shipped')];
+        yield 'download' => [false, static fn (Order $order) => $order->removeShipments()];
     }
 
     /**
