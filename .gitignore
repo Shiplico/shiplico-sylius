@@ -1,0 +1,5 @@
+/composer.lock
+/phpunit.xml
+/tests/TestApplication/.env*.local
+/var/
+/vendor/
