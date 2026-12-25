@@ -8,6 +8,7 @@ use Shiplico\SyliusPlugin\Message\SendOrder;
 use Shiplico\SyliusPlugin\Order\OrderDescriber;
 use Sylius\Component\Core\Model\OrderInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\EventDispatcher\GenericEvent;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Workflow\Event\CompletedEvent;
@@ -28,6 +29,15 @@ final readonly class OrderListener
      */
     #[AsEventListener('workflow.sylius_order_payment.completed.pay')]
     public function onPayment(CompletedEvent $event): void
+    {
+        $this->send($event->getSubject());
+    }
+
+    /**
+     * The merchant corrected the address in the admin.
+     */
+    #[AsEventListener('sylius.order.post_update')]
+    public function onUpdate(GenericEvent $event): void
     {
         $this->send($event->getSubject());
     }
