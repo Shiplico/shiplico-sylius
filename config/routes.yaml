@@ -1,0 +1,6 @@
+shiplico_sylius_webhook:
+    path: /shiplico/webhook
+    methods: [POST]
+    controller: webhook.controller::handle
+    defaults:
+        type: shiplico
