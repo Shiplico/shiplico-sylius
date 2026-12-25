@@ -57,7 +57,7 @@ This Sylius plugin sends the paid orders of your shop to [Shiplico](https://gith
 ## How it works
 
 1. An order is paid. The plugin puts it in the `main` queue of Sylius, so the checkout never waits for Shiplico.
-2. The worker of your shop sends the order: `bin/console messenger:consume main`. If Shiplico does not answer, Messenger tries again three times, then keeps the message in `main_failed`.
+2. The worker of your shop sends the order: `bin/console messenger:consume main`. If Shiplico does not answer, the plugin tries again every 30 minutes.
 3. Shiplico shows what is missing in the order, such as a phone number. You correct the order in the admin, and the plugin sends it again.
 4. You create the label in Shiplico. The plugin writes the tracking number, ships the order and sends the shipment email of Sylius to the buyer.
 
