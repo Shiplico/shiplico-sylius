@@ -9,6 +9,10 @@ use Shiplico\ShiplicoClient;
 use Shiplico\SyliusPlugin\Order\OrderDescriber;
 
 return static function (ContainerConfigurator $container): void {
+    $container->parameters()
+        ->set('env(SHIPLICO_WEIGHT_UNIT)', '')
+    ;
+
     $services = $container->services()
         ->defaults()
             ->autowire()
@@ -20,5 +24,7 @@ return static function (ContainerConfigurator $container): void {
         ->arg('$httpClient', service(ClientInterface::class)->nullOnInvalid())
     ;
 
-    $services->set(OrderDescriber::class);
+    $services->set(OrderDescriber::class)
+        ->arg('$weightUnit', env('SHIPLICO_WEIGHT_UNIT'))
+    ;
 };

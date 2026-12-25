@@ -13,6 +13,11 @@ use Sylius\Component\Core\OrderPaymentStates;
  */
 final readonly class OrderDescriber
 {
+    public function __construct(
+        private string $weightUnit = '',
+    ) {
+    }
+
     /**
      * Tells whether the order is paid and waits for its parcel.
      */
@@ -44,6 +49,7 @@ final readonly class OrderDescriber
             'reference' => (string) $order->getNumber(),
             'deliveryMode' => (string) $shipment?->getMethod()?->getName(),
             'weight' => $weight,
+            'weightUnit' => null === $weight || '' === $this->weightUnit ? null : $this->weightUnit,
             'placedAt' => $order->getCheckoutCompletedAt()?->format(\DATE_ATOM),
             'recipient' => $this->describeRecipient($order),
         ], static fn (mixed $value): bool => null !== $value);
