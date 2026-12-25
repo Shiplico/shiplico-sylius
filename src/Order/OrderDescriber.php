@@ -54,6 +54,8 @@ final readonly class OrderDescriber
     {
         $address = $order->getShippingAddress();
         $country = $address?->getCountryCode();
+        // Sylius writes "US-NY".
+        $state = \in_array($country, ['US', 'CA'], true) ? substr((string) $address->getProvinceCode(), 3) : null;
 
         return array_filter([
             'name' => $address?->getFullName(),
@@ -61,6 +63,7 @@ final readonly class OrderDescriber
             'line1' => $address?->getStreet(),
             'postalCode' => $address?->getPostcode(),
             'city' => $address?->getCity(),
+            'state' => $state,
             'country' => $country,
             'phone' => $address?->getPhoneNumber(),
             'email' => $order->getCustomer()?->getEmail(),
