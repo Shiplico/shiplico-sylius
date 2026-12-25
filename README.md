@@ -83,3 +83,28 @@ final class PickupPointListener
 ```
 
 `pickupPoint` has six digits. `pickupNetwork` is `colissimo` or `mondial_relay`. The listener can change every field of the order. The page "API" of the Shiplico documentation lists the fields.
+
+## Development
+
+The tests need a MySQL or MariaDB database. Give its address in `tests/TestApplication/.env.test.local`:
+
+```bash
+composer install
+APP_ENV=test vendor/bin/console doctrine:database:create
+APP_ENV=test vendor/bin/console doctrine:schema:create
+vendor/bin/phpunit
+vendor/bin/phpstan analyse
+vendor/bin/ecs check
+```
+
+### Release
+
+The commits follow [Conventional Commits](https://www.conventionalcommits.org/). To publish a version, merge `main` into `stable`:
+
+```bash
+git switch stable
+git merge main
+git push
+```
+
+GitHub runs the tests, then chooses the number from the commits: `fix` changes `0.0.1`, `feat` changes `0.1.0`, and `feat!` changes `1.0.0`. It writes the changelog and creates the release.
