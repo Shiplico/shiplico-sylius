@@ -7,13 +7,14 @@ namespace Shiplico\SyliusPlugin\MessageHandler;
 use Shiplico\SyliusPlugin\Message\ShipOrder;
 use Shiplico\SyliusPlugin\Order\OrderDescriber;
 use Sylius\Abstraction\StateMachine\StateMachineInterface;
+use Sylius\Bundle\CoreBundle\Mailer\ShipmentEmailManagerInterface;
 use Sylius\Component\Core\Model\OrderInterface;
 use Sylius\Component\Core\Repository\OrderRepositoryInterface;
 use Sylius\Component\Shipping\ShipmentTransitions;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
- * Ships the order with its tracking number, as the button of the admin does.
+ * Ships the order with its tracking number and tells the buyer, as the button of the admin does.
  */
 #[AsMessageHandler]
 final readonly class ShipOrderHandler
@@ -25,6 +26,7 @@ final readonly class ShipOrderHandler
         private OrderRepositoryInterface $orders,
         private OrderDescriber $describer,
         private StateMachineInterface $stateMachine,
+        private ShipmentEmailManagerInterface $emails,
     ) {
     }
 
@@ -44,5 +46,6 @@ final readonly class ShipOrderHandler
 
         $shipment->setTracking($message->trackingNumber);
         $this->stateMachine->apply($shipment, ShipmentTransitions::GRAPH, ShipmentTransitions::TRANSITION_SHIP);
+        $this->emails->sendConfirmationEmail($shipment);
     }
 }

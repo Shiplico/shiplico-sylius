@@ -40,6 +40,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ShipOrderHandler::class)
         ->arg('$orders', service('sylius.repository.order'))
         ->arg('$stateMachine', service('sylius_abstraction.state_machine'))
+        ->arg('$emails', service('sylius.mailer.shipment_email_manager'))
     ;
 
     $services->set(OrderListener::class);
