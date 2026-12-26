@@ -1,4 +1,9 @@
 shiplico_sylius:
+    delivery_mode:
+        calculator: 'Prix de Shiplico'
+        label: 'Mode de livraison'
+        help: 'Shiplico donne le prix selon l’adresse et le poids. La boutique masque cette méthode quand le mode ne va pas chez l’acheteur.'
+        placeholder: 'Choisissez un mode de livraison'
     pickup_point:
         title: 'Votre point relais'
         explanation: 'Choisissez où vous voulez retirer votre colis.'

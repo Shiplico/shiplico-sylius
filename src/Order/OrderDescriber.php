@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Shiplico\SyliusPlugin\Order;
 
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Shiplico\Exception\ExceptionInterface;
+use Shiplico\SyliusPlugin\Delivery\DeliveryModeCalculator;
 use Shiplico\SyliusPlugin\Event\OrderDescribed;
 use Sylius\Component\Core\Model\AdjustmentInterface;
 use Sylius\Component\Core\Model\OrderInterface;
@@ -12,17 +14,19 @@ use Sylius\Component\Core\Model\OrderItemInterface;
 use Sylius\Component\Core\Model\OrderItemUnitInterface;
 use Sylius\Component\Core\Model\ShipmentInterface;
 use Sylius\Component\Core\OrderPaymentStates;
+use Sylius\Component\Shipping\Model\ShippingMethodInterface;
 
 /**
  * Describes an order of Sylius in the format of the API of Shiplico.
  */
 final readonly class OrderDescriber
 {
-    private const array GRAMS = ['kg' => 1000, 'g' => 1, 'lb' => 453.59237, 'oz' => 28.349523125];
+    public const array GRAMS = ['kg' => 1000, 'g' => 1, 'lb' => 453.59237, 'oz' => 28.349523125];
 
     public function __construct(
         private EventDispatcherInterface $dispatcher,
         private string $weightUnit = '',
+        private ?DeliveryModeCalculator $deliveryModes = null,
     ) {
     }
 
@@ -55,7 +59,7 @@ final readonly class OrderDescriber
 
         $event = new OrderDescribed($order, array_filter([
             'reference' => (string) $order->getNumber(),
-            'deliveryMode' => (string) $shipment?->getMethod()?->getName(),
+            'deliveryMode' => $this->nameDelivery($shipment?->getMethod()),
             'weight' => $weight,
             'weightUnit' => null === $weight || '' === $this->weightUnit ? null : $this->weightUnit,
             'placedAt' => $order->getCheckoutCompletedAt()?->format(\DATE_ATOM),
@@ -78,6 +82,20 @@ final readonly class OrderDescriber
         $weight = null === $shipment ? null : $this->weigh($shipment);
 
         return null === $weight || !isset(self::GRAMS[$this->weightUnit]) ? null : (int) ceil((float) $weight * self::GRAMS[$this->weightUnit]);
+    }
+
+    /**
+     * The merchant can give another name to the shipping method of a delivery mode, but Shiplico only knows its own.
+     */
+    private function nameDelivery(?ShippingMethodInterface $method): string
+    {
+        try {
+            $mode = null === $method ? null : $this->deliveryModes?->modeOf($method);
+        } catch (ExceptionInterface) {
+            $mode = null;
+        }
+
+        return $mode->name ?? (string) $method?->getName();
     }
 
     /**

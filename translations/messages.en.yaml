@@ -1,4 +1,9 @@
 shiplico_sylius:
+    delivery_mode:
+        calculator: 'Price of Shiplico'
+        label: 'Delivery mode'
+        help: 'Shiplico gives the price for the address and the weight. The shop hides this method when the mode does not go to the buyer.'
+        placeholder: 'Choose a delivery mode'
     pickup_point:
         title: 'Your pickup point'
         explanation: 'Choose where you want to collect your parcel.'
