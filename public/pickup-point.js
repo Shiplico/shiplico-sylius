@@ -268,7 +268,16 @@
 			});
 		}
 
-		start(1);
+		// The page can hold several closed orders, so an order that nobody opens asks for nothing.
+		var observer = new IntersectionObserver(function (entries) {
+			if (entries.some(function (entry) {
+				return entry.isIntersecting;
+			})) {
+				observer.disconnect();
+				start(1);
+			}
+		}, { rootMargin: '100%' });
+		observer.observe(root.parentElement);
 	}
 
 	function mountAll() {
