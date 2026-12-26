@@ -17,6 +17,9 @@ final class ShiplicoAnswers
 
     public int $status = 200;
 
+    /** @var list<array<string, mixed>> */
+    public array $modes = [];
+
     /** The status of the search of the points. */
     public int $pointsStatus = 200;
 
@@ -27,6 +30,10 @@ final class ShiplicoAnswers
     {
         $body = $options['body'] ?? '';
         $this->calls[] = ['method' => $method, 'url' => $url, 'body' => json_decode(\is_string($body) ? $body : '', true)];
+
+        if (str_ends_with($url, '/delivery-modes')) {
+            return new JsonMockResponse(['member' => $this->modes, 'totalItems' => \count($this->modes)], ['http_code' => $this->status]);
+        }
 
         if (str_contains($url, '/pickup-points')) {
             return new JsonMockResponse(['member' => [[
