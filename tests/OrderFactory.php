@@ -50,6 +50,8 @@ final class OrderFactory
         $order = new Order();
         (new \ReflectionProperty($order, 'id'))->setValue($order, 7);
         $order->setNumber('000000007');
+        $order->setTokenValue('token7');
+        $order->setState(Order::STATE_NEW);
         $order->setCheckoutCompletedAt(new \DateTime('2026-12-25T10:00:00+00:00'));
         $order->setPaymentState(OrderPaymentStates::STATE_PAID);
         $order->setShippingState(OrderShippingStates::STATE_READY);

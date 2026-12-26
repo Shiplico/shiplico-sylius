@@ -17,6 +17,9 @@ final class ShiplicoAnswers
 
     public int $status = 200;
 
+    /** The status of the search of the points. */
+    public int $pointsStatus = 200;
+
     /**
      * @param array<string, mixed> $options
      */
@@ -24,6 +27,19 @@ final class ShiplicoAnswers
     {
         $body = $options['body'] ?? '';
         $this->calls[] = ['method' => $method, 'url' => $url, 'body' => json_decode(\is_string($body) ? $body : '', true)];
+
+        if (str_contains($url, '/pickup-points')) {
+            return new JsonMockResponse(['member' => [[
+                'id' => '066974',
+                'network' => 'mondial_relay',
+                'name' => 'Corner Shop',
+                'address' => '8 Test Street',
+                'postalCode' => '78701',
+                'city' => 'Austin',
+                'latitude' => 30.27,
+                'longitude' => -97.74,
+            ]], 'totalItems' => 1], ['http_code' => $this->pointsStatus]);
+        }
 
         return new JsonMockResponse([
             'id' => '7',
