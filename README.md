@@ -2,7 +2,10 @@
 
 [![CI](https://github.com/Shiplico/shiplico-sylius/actions/workflows/ci.yml/badge.svg)](https://github.com/Shiplico/shiplico-sylius/actions/workflows/ci.yml)
 
-This Sylius plugin sends the paid orders of your shop to [Shiplico](https://github.com/Shiplico) writes the tracking numbers in them and lets the buyer choose a pickup point on a map.
+This plugin connects a Sylius shop to [Shiplico](https://github.com/Shiplico). It covers the two parts of a delivery:
+
+- **At the checkout**: your buyers see the carriers of the shop, with the price for their address and the weight of their cart.
+- **After the payment**: Shiplico gets the order, checks the address and makes the label. The tracking number arrives in the order. The buyer can choose a pickup point on a map.
 
 ## Requirements
 
@@ -49,7 +52,7 @@ This Sylius plugin sends the paid orders of your shop to [Shiplico](https://gith
     SHIPLICO_KEY=
     ```
 
-8. To receive the tracking numbers, open **Webhooks** in Shiplico and add the address `https://<your shop>/shiplico/webhook` with the event **label.created**. Copy the secret into `SHIPLICO_WEBHOOK_SECRET`.
+8. To receive the tracking numbers, open **Webhooks** in Shiplico and add the address `https://<your shop>/shiplico/webhook` with the events **label.created** and **delivery_modes.updated**. Copy the secret into `SHIPLICO_WEBHOOK_SECRET`.
 
 ## Configuration
 
@@ -57,7 +60,23 @@ This Sylius plugin sends the paid orders of your shop to [Shiplico](https://gith
 |---|---|
 | `SHIPLICO_KEY` | Required. The API key of the shop |
 | `SHIPLICO_WEBHOOK_SECRET` | The secret of the webhook address. Without it, the plugin refuses every message |
-| `SHIPLICO_WEIGHT_UNIT` | `kg`, `g`, `lb` or `oz`. Sylius has no unit of weight. Without this variable, Shiplico uses the unit of its settings |
+| `SHIPLICO_WEIGHT_UNIT` | `kg`, `g`, `lb` or `oz`. Sylius has no unit of weight. The checkout needs this variable to give a price. Without it, the orders use the unit of the settings of Shiplico |
+
+## Checkout
+
+You choose the carriers, the countries and the prices under **Delivery modes** in Shiplico. In the admin of Sylius, create a shipping method for each mode:
+
+1. Open **Shipping methods** and create a method. Choose its zone and its channels.
+2. Choose the calculator **Price of Shiplico**, then the delivery mode.
+3. Type the delay in days or in the description. The buyer sees them with the price.
+
+- The checkout hides the method when the mode does not go to the country of the buyer, when the cart is too heavy, or when the currency is not the one of the channel.
+- The price includes the taxes. Give no tax category to the method, or a tax rate that is included in the price.
+- The amount that gives a free delivery is the total of the articles after their discounts.
+- A variant without a weight counts for 0.
+- The shop keeps a copy of the modes in `cache.app` for one day, so the checkout does not wait for Shiplico. The event `delivery_modes.updated` refreshes the copy at once.
+
+You can give another name to the method. The plugin sends the name of the mode to Shiplico, which finds the service of your contract with it.
 
 ## How it works
 
@@ -75,8 +94,7 @@ For a parcel that needs a customs declaration, the plugin also sends the product
 The buyer chooses the point after the order, in a list and on a map. The block appears in the page that thanks the buyer and in the page of the order. To use it:
 
 1. In Shiplico, select a carrier with pickup points under **Carriers**: Mondial Relay, Chronopost or GLS.
-2. In Sylius, create a shipping method, for example "Pickup point".
-3. In Shiplico, create a delivery rule that links the name of this method to the service with pickup points.
+2. In Shiplico, create a delivery mode with this service, then create its shipping method in Sylius. With another calculator, create a delivery rule in Shiplico that links the name of the method to the service.
 
 The block appears only for the orders whose rule goes to a pickup point. The buyer can search with another postal code, and can change the point until you create the label or put the order in a batch.
 
