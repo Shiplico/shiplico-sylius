@@ -1,0 +1,14 @@
+shiplico_sylius:
+    pickup_point:
+        title: 'Votre point relais'
+        explanation: 'Choisissez où vous voulez retirer votre colis.'
+        postalCode: 'Code postal'
+        search: 'Rechercher'
+        map: 'Carte des points relais'
+        points: 'Points relais'
+        empty: 'Aucun point relais n’est ouvert ici. Essayez un autre code postal.'
+        save: 'Choisir ce point'
+        saved: 'Votre colis part vers ce point'
+        change: 'Changer de point'
+        late: 'Votre colis est déjà en préparation, le point ne peut plus changer. Contactez la boutique.'
+        failure: 'Les points relais ne sont pas disponibles. Réessayez dans quelques minutes.'

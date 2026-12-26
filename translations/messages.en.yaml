@@ -1,0 +1,14 @@
+shiplico_sylius:
+    pickup_point:
+        title: 'Your pickup point'
+        explanation: 'Choose where you want to collect your parcel.'
+        postalCode: 'Postal code'
+        search: 'Search'
+        map: 'Map of the pickup points'
+        points: 'Pickup points'
+        empty: 'No pickup point is open here. Try another postal code.'
+        save: 'Use this point'
+        saved: 'Your parcel goes to this point'
+        change: 'Change the point'
+        late: 'Your parcel is already being prepared, so the point cannot change. Contact the shop.'
+        failure: 'The pickup points are not available. Try again in a few minutes.'
