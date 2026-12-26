@@ -1,0 +1,18 @@
+{% set order = hookable_metadata.context.order %}
+
+{% if order.shipments is not empty %}
+    {% set texts = {} %}
+    {% for key in ['title', 'explanation', 'postalCode', 'search', 'map', 'points', 'empty', 'save', 'saved', 'change', 'late', 'failure'] %}
+        {% set texts = texts|merge({(key): ('shiplico_sylius.pickup_point.' ~ key)|trans}) %}
+    {% endfor %}
+    <link rel="stylesheet" href="{{ asset('bundles/shiplicosyliusplugin/leaflet/leaflet.css') }}">
+    <link rel="stylesheet" href="{{ asset('bundles/shiplicosyliusplugin/pickup-point.css') }}">
+    <div class="text-start" hidden
+        data-shiplico-pickup-point="{{ path('shiplico_sylius_pickup_points', {tokenValue: order.tokenValue}) }}"
+        data-texts="{{ texts|json_encode }}"
+        data-tiles="{{ shiplico_map_tiles|default('') }}"
+        data-attribution="{{ shiplico_map_attribution|default('') }}"
+    ></div>
+    <script src="{{ asset('bundles/shiplicosyliusplugin/leaflet/leaflet.js') }}" defer></script>
+    <script src="{{ asset('bundles/shiplicosyliusplugin/pickup-point.js') }}" defer></script>
+{% endif %}
