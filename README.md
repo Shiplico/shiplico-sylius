@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Shiplico/shiplico-sylius/actions/workflows/ci.yml/badge.svg)](https://github.com/Shiplico/shiplico-sylius/actions/workflows/ci.yml)
 
-This Sylius plugin sends the paid orders of your shop to [Shiplico](https://github.com/Shiplico) and writes the tracking numbers in them.
+This Sylius plugin sends the paid orders of your shop to [Shiplico](https://github.com/Shiplico) writes the tracking numbers in them and lets the buyer choose a pickup point on a map.
 
 ## Requirements
 
@@ -29,20 +29,27 @@ This Sylius plugin sends the paid orders of your shop to [Shiplico](https://gith
     ];
     ```
 
-5. Import the route in `config/routes/shiplico_sylius.yaml`:
+5. Import the routes in `config/routes/shiplico_sylius.yaml`:
 
     ```yaml
     shiplico_sylius:
         resource: "@ShiplicoSyliusPlugin/config/routes.yaml"
     ```
 
-6. Put the key in `.env.local`:
+6. Create the table that keeps the pickup points, and copy the files of the map:
+
+    ```bash
+    bin/console doctrine:migrations:migrate
+    bin/console assets:install
+    ```
+
+7. Put the key in `.env.local`:
 
     ```dotenv
     SHIPLICO_KEY=
     ```
 
-7. To receive the tracking numbers, open **Webhooks** in Shiplico and add the address `https://<your shop>/shiplico/webhook` with the event **label.created**. Copy the secret into `SHIPLICO_WEBHOOK_SECRET`.
+8. To receive the tracking numbers, open **Webhooks** in Shiplico and add the address `https://<your shop>/shiplico/webhook` with the event **label.created**. Copy the secret into `SHIPLICO_WEBHOOK_SECRET`.
 
 ## Configuration
 
@@ -65,7 +72,26 @@ For a parcel that needs a customs declaration, the plugin also sends the product
 
 ## Pickup points
 
-Sylius has no field for a pickup point. If your project saves one, add it with a listener:
+The buyer chooses the point after the order, in a list and on a map. The block appears in the page that thanks the buyer and in the page of the order. To use it:
+
+1. In Shiplico, select a carrier with pickup points under **Carriers**: Mondial Relay, Chronopost or GLS.
+2. In Sylius, create a shipping method, for example "Pickup point".
+3. In Shiplico, create a delivery rule that links the name of this method to the service with pickup points.
+
+The block appears only for the orders whose rule goes to a pickup point. The buyer can search with another postal code, and can change the point until you create the label or put the order in a batch.
+
+If your project changed the templates of these pages, add the block where you want it: `{% include '@ShiplicoSyliusPlugin/pickup_point.html.twig' with {hookable_metadata: {context: {order: order}}} %}`.
+
+The map comes from [OpenStreetMap](https://www.openstreetmap.org/copyright) and needs no key. OpenStreetMap receives the IP address of the buyer, so name it in the privacy policy of the shop. OpenStreetMap can block a shop with a lot of visits: such a shop chooses another provider with two global variables of Twig:
+
+```yaml
+twig:
+    globals:
+        shiplico_map_tiles: 'https://maps.example.com/{z}/{x}/{y}.png'
+        shiplico_map_attribution: '&copy; My provider'
+```
+
+If your project already saves a pickup point, the block does not appear. Give the point to the plugin with a listener:
 
 ```php
 use Shiplico\SyliusPlugin\Event\OrderDescribed;
@@ -83,6 +109,8 @@ final class PickupPointListener
 ```
 
 `pickupPoint` is the complete number, with its letters and leading zeros. `pickupNetwork` is `colissimo`, `mondial_relay`, `gls`, `dpd` or `chronopost`. The listener can change every field of the order. The page "API" of the Shiplico documentation lists the fields.
+
+The map uses [Leaflet](https://leafletjs.com), under the BSD 2-Clause license.
 
 ## Development
 
