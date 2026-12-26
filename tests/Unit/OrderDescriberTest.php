@@ -33,6 +33,9 @@ final class OrderDescriberTest extends TestCase
                 'phone' => '+15125550100',
                 'email' => 'buyer@example.com',
             ],
+            'articles' => [['name' => 'Soap Lavender', 'reference' => 'SOAP', 'weight' => 800, 'unitPrice' => 650, 'quantity' => 2]],
+            'currency' => 'EUR',
+            'shippingPrice' => 1290,
         ], self::describe(OrderFactory::create()));
     }
 

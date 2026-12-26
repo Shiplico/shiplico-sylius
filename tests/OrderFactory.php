@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Shiplico\SyliusPlugin;
 
 use Sylius\Component\Core\Model\Address;
+use Sylius\Component\Core\Model\Adjustment;
+use Sylius\Component\Core\Model\AdjustmentInterface;
 use Sylius\Component\Core\Model\Customer;
 use Sylius\Component\Core\Model\Order;
 use Sylius\Component\Core\Model\OrderItem;
@@ -54,12 +56,21 @@ final class OrderFactory
         $order->setCustomer($customer);
         $order->setShippingAddress($address);
         $order->addShipment($shipment);
+        $order->setCurrencyCode('EUR');
+        $delivery = new Adjustment();
+        $delivery->setType(AdjustmentInterface::SHIPPING_ADJUSTMENT);
+        $delivery->setAmount(1290);
+        $shipment->addAdjustment($delivery);
 
         foreach ($weights as $weight) {
             $variant = new ProductVariant();
             $variant->setWeight($weight);
+            $variant->setCode('SOAP');
             $item = new OrderItem();
             $item->setVariant($variant);
+            $item->setProductName('Soap');
+            $item->setVariantName('Lavender');
+            $item->setUnitPrice(650);
             $order->addItem($item);
             $shipment->addUnit(new OrderItemUnit($item));
         }
