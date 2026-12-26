@@ -70,6 +70,17 @@ final readonly class OrderDescriber
     }
 
     /**
+     * Gives the weight of the parcel in grams, or nothing when the unit is unknown.
+     */
+    public function grams(OrderInterface $order): ?int
+    {
+        $shipment = $this->waitingShipment($order);
+        $weight = null === $shipment ? null : $this->weigh($shipment);
+
+        return null === $weight || !isset(self::GRAMS[$this->weightUnit]) ? null : (int) ceil((float) $weight * self::GRAMS[$this->weightUnit]);
+    }
+
+    /**
      * Describes the articles for the customs declaration, with their price after the discounts and without the taxes.
      *
      * @return list<array<string, int|string>>
