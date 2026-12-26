@@ -6,10 +6,13 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Psr\Http\Client\ClientInterface;
 use Shiplico\ShiplicoClient;
+use Shiplico\SyliusPlugin\Controller\PickupPointController;
 use Shiplico\SyliusPlugin\EventListener\OrderListener;
+use Shiplico\SyliusPlugin\EventListener\PickupPointListener;
 use Shiplico\SyliusPlugin\MessageHandler\SendOrderHandler;
 use Shiplico\SyliusPlugin\MessageHandler\ShipOrderHandler;
 use Shiplico\SyliusPlugin\Order\OrderDescriber;
+use Shiplico\SyliusPlugin\Pickup\PickupPoints;
 use Shiplico\SyliusPlugin\Webhook\ShiplicoConsumer;
 use Shiplico\SyliusPlugin\Webhook\ShiplicoRequestParser;
 
@@ -44,7 +47,14 @@ return static function (ContainerConfigurator $container): void {
         ->arg('$emails', service('sylius.mailer.shipment_email_manager'))
     ;
 
+    $services->set(PickupPoints::class);
+    $services->set(PickupPointController::class)
+        ->arg('$orders', service('sylius.repository.order'))
+        ->public()
+    ;
+
     $services->set(OrderListener::class);
+    $services->set(PickupPointListener::class);
     $services->set(ShiplicoRequestParser::class);
     $services->set(ShiplicoConsumer::class);
 };
