@@ -4,3 +4,13 @@ shiplico_sylius_webhook:
     controller: webhook.controller::handle
     defaults:
         type: shiplico
+
+shiplico_sylius_pickup_points:
+    path: /shiplico/orders/{tokenValue}/pickup-points
+    methods: [GET]
+    controller: Shiplico\SyliusPlugin\Controller\PickupPointController::find
+
+shiplico_sylius_pickup_points_choose:
+    path: /shiplico/orders/{tokenValue}/pickup-points
+    methods: [POST]
+    controller: Shiplico\SyliusPlugin\Controller\PickupPointController::choose
