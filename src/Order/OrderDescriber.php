@@ -6,7 +6,10 @@ namespace Shiplico\SyliusPlugin\Order;
 
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Shiplico\SyliusPlugin\Event\OrderDescribed;
+use Sylius\Component\Core\Model\AdjustmentInterface;
 use Sylius\Component\Core\Model\OrderInterface;
+use Sylius\Component\Core\Model\OrderItemInterface;
+use Sylius\Component\Core\Model\OrderItemUnitInterface;
 use Sylius\Component\Core\Model\ShipmentInterface;
 use Sylius\Component\Core\OrderPaymentStates;
 
@@ -15,6 +18,8 @@ use Sylius\Component\Core\OrderPaymentStates;
  */
 final readonly class OrderDescriber
 {
+    private const array GRAMS = ['kg' => 1000, 'g' => 1, 'lb' => 453.59237, 'oz' => 28.349523125];
+
     public function __construct(
         private EventDispatcherInterface $dispatcher,
         private string $weightUnit = '',
@@ -55,10 +60,42 @@ final readonly class OrderDescriber
             'weightUnit' => null === $weight || '' === $this->weightUnit ? null : $this->weightUnit,
             'placedAt' => $order->getCheckoutCompletedAt()?->format(\DATE_ATOM),
             'recipient' => $this->describeRecipient($order),
+            'articles' => null === $shipment ? null : $this->describeArticles($shipment),
+            'currency' => $order->getCurrencyCode(),
+            'shippingPrice' => max(0, $order->getAdjustmentsTotalRecursively(AdjustmentInterface::SHIPPING_ADJUSTMENT) + $order->getAdjustmentsTotalRecursively(AdjustmentInterface::ORDER_SHIPPING_PROMOTION_ADJUSTMENT)),
         ], static fn (mixed $value): bool => null !== $value));
         $this->dispatcher->dispatch($event);
 
         return $event->data;
+    }
+
+    /**
+     * Describes the articles for the customs declaration, with their price after the discounts and without the taxes.
+     *
+     * @return list<array<string, int|string>>
+     */
+    private function describeArticles(ShipmentInterface $shipment): array
+    {
+        $articles = [];
+        foreach ($shipment->getUnits() as $unit) {
+            \assert($unit instanceof OrderItemUnitInterface);
+            $variant = $unit->getShippable();
+            $item = $unit->getOrderItem();
+            \assert($item instanceof OrderItemInterface);
+            $weight = $variant?->getShippingWeight() ?? 0.0;
+            $article = array_filter([
+                'name' => mb_substr(trim($item->getProductName() . ' ' . $item->getVariantName()), 0, 255) ?: '?',
+                'reference' => mb_substr((string) $item->getVariant()?->getCode(), 0, 190) ?: null,
+                'weight' => $weight > 0 && isset(self::GRAMS[$this->weightUnit]) ? max(1, (int) round($weight * self::GRAMS[$this->weightUnit])) : null,
+            ], static fn (int|string|null $value): bool => null !== $value) + ['unitPrice' => max(0, $unit->getTotal() - $unit->getTaxTotal())];
+
+            // A discount can change the price of one unit only.
+            $key = serialize($article);
+            $articles[$key] ??= $article + ['quantity' => 0];
+            ++$articles[$key]['quantity'];
+        }
+
+        return array_values($articles);
     }
 
     /**
