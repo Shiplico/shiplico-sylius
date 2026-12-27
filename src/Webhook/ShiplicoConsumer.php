@@ -29,8 +29,7 @@ final readonly class ShiplicoConsumer implements ConsumerInterface
         }
 
         $parcel = $event->getPayload();
-        // The number of a specimen does not exist at the carrier.
-        if ('label.created' !== $event->getName() || $parcel['simulated'] || $parcel['isReturn'] || null === $parcel['trackingNumber']) {
+        if ('label.created' !== $event->getName() || $parcel['isReturn'] || null === $parcel['trackingNumber']) {
             return;
         }
 

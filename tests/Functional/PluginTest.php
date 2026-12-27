@@ -136,7 +136,6 @@ final class PluginTest extends WebTestCase
      */
     public static function otherMessages(): iterable
     {
-        yield 'specimen' => ['label.created', ['simulated' => true]];
         yield 'return' => ['return.created', ['isReturn' => true]];
         yield 'test' => ['ping', []];
     }
@@ -156,7 +155,6 @@ final class PluginTest extends WebTestCase
             'order' => ['id' => '7', 'reference' => '000000007'],
             'trackingNumber' => self::NUMBER,
             'isReturn' => false,
-            'simulated' => false,
         ]], \JSON_THROW_ON_ERROR);
         $timestamp = time();
         $signature = base64_encode(hash_hmac('sha256', "msg_1.$timestamp.$body", base64_decode(substr($secret, 6), true), true));

@@ -85,7 +85,7 @@ You can give another name to the method. The plugin sends the name of the mode t
 3. Shiplico shows what is missing in the order, such as a phone number. You correct the order in the admin, and the plugin sends it again.
 4. You create the label in Shiplico. The plugin writes the tracking number, ships the order and sends the shipment email of Sylius to the buyer.
 
-A product that needs no delivery is not sent. If a variant has no weight, the order goes without a weight: the plugin never invents a weight. The number of a specimen label never arrives in the shop. If an order leaves in several parcels, only the first number goes to Sylius.
+A product that needs no delivery is not sent. If a variant has no weight, the order goes without a weight: the plugin never invents a weight. If an order leaves in several parcels, only the first number goes to Sylius.
 
 For a parcel that needs a customs declaration, the plugin also sends the products and their prices without the taxes. You type the customs code and the country of origin once for each product in Shiplico.
 
