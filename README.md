@@ -11,7 +11,7 @@ This plugin connects a Sylius shop to [Shiplico](https://github.com/Shiplico). I
 
 - Sylius 2.3 or later
 - PHP 8.3 or later
-- A Shiplico plan that includes the API: Pro, Business or Scale
+- A Shiplico account. Every plan includes the API
 
 ## Installation
 
